@@ -31,3 +31,4 @@ personal-combat-codex.html
 # Test output
 tests/shots/
 tests/dump-*.txt
+.claude/

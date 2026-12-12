@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Guardian Matrix — CHINTHE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+Myanmar:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mat:#0D0D0D;
+    --mat-elev:#171717;
+    --mat-elev-2:#222222;
+    --chalk:#F5F3EC;
+    --chalk-dim:#A29E93;
+    --jade:#0F3B2E;
+    --jade-bright:#3FA383;
+    --gold:#D4AF37;
+    --gold-dim:#2A2210;
+    --victory:#E8C468;
+    --victory-dim:#2E2410;
+    --danger:#B5462F;
+    --danger-dim:#2A1610;
+    --line:rgba(245,243,236,0.10);
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--mat);
+    color:var(--chalk);
+    font-family:'IBM Plex Sans',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding-bottom:60px;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:0 18px;}
+
+  header{
+    position:sticky;top:0;z-index:20;
+    background:linear-gradient(180deg, var(--mat) 80%, rgba(13,13,13,0));
+    padding:16px 0 10px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:0.2em;
+    color:var(--jade-bright);text-transform:uppercase;margin-bottom:2px;
+  }
+  .header-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+  h1{
+    font-family:'Bebas Neue','Oswald',sans-serif;font-weight:400;
+    font-size:clamp(20px, 6vw, 28px);letter-spacing:0.03em;margin:0;
+    text-transform:uppercase;line-height:1;
+  }
+  h1 span{color:var(--victory);}
+  .tagline{font-size:11.5px;color:var(--chalk-dim);margin-top:6px;line-height:1.4;max-width:70%;}
+  .myanmar-slot{font-family:'Noto Sans Myanmar',sans-serif;font-size:11px;color:var(--chalk-dim);margin-top:2px;}
+  .scorecard{display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;font-family:'IBM Plex Mono',monospace;}
+  .scorecard .label{font-size:10px;color:var(--chalk-dim);letter-spacing:0.08em;text-transform:uppercase;}
+  .scorecard .value{font-size:24px;font-weight:600;color:var(--gold);line-height:1.2;}
+  .scorecard .value.win{color:var(--victory);}
+  .scorecard .value.loss{color:var(--danger);}
+
+  .section-nav{display:flex;gap:8px;overflow-x:auto;margin-top:14px;scrollbar-width:none;padding-bottom:2px;}
+  .section-nav::-webkit-scrollbar{display:none;}
+  .nav-btn{
+    flex-shrink:0;background:var(--mat-elev);border:1px solid var(--line);color:var(--chalk-dim);
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:0.07em;text-transform:uppercase;
+    padding:8px 13px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  }
+  .nav-btn.active{background:var(--chalk);color:var(--mat);border-color:var(--chalk);font-weight:600;}
+
+  .search-panel{display:none;margin-top:12px;}
+  .search-panel.open{display:block;}
+  .search-panel input{
+    width:100%;background:var(--mat-elev);border:1px solid var(--line);border-radius:8px;
+    color:var(--chalk);font-family:'IBM Plex Sans',sans-serif;font-size:14px;padding:11px 14px;outline:none;
+  }
+  .search-panel input:focus{border-color:var(--jade-bright);}
+  .search-results{margin-top:8px;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;}
+  .search-result{
+    display:flex;justify-content:space-between;align-items:center;background:var(--mat-elev);
+    border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;font-size:13.5px;
+  }
+  .search-result:active{background:var(--mat-elev-2);}
+  .search-empty{color:var(--chalk-dim);font-size:12.5px;padding:8px 2px;}
+
+  .chain{display:flex;gap:0;overflow-x:auto;padding:12px 0 4px 0;scrollbar-width:none;}
+  .chain::-webkit-scrollbar{display:none;}
+  .chain-item{display:flex;align-items:center;flex-shrink:0;}
+  .chain-node{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;padding:5px 10px;border-radius:999px;
+    border:1px solid var(--line);color:var(--chalk-dim);background:var(--mat-elev);white-space:nowrap;cursor:pointer;
+  }
+  .chain-node.current{color:var(--mat);background:var(--chalk);border-color:var(--chalk);font-weight:600;}
+  .chain-link{width:14px;height:1px;background:var(--line);flex-shrink:0;}
+
+  main{padding-top:10px;}
+
+  /* Radial map */
+  .map-hint{
+    font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--chalk-dim);
+    text-align:center;margin:8px 0 4px 0;letter-spacing:0.04em;text-transform:uppercase;
+  }
+  .map-wrap{position:relative;width:100%;height:420px;margin-top:6px;}
+  .map-svg{position:absolute;inset:0;width:100%;height:100%;}
+  .map-svg line{stroke:var(--line);stroke-width:1.5;}
+  .map-node{
+    position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;
+    text-align:center;border-radius:14px;padding:6px 9px;font-family:'IBM Plex Sans',sans-serif;
+    font-size:10.5px;line-height:1.25;cursor:pointer;border:1px solid var(--line);
+    background:var(--mat-elev);color:var(--chalk);width:82px;min-height:52px;
+    box-shadow:0 3px 10px rgba(0,0,0,0.4);transition:transform .12s ease;
+  }
+  .map-node:active{transform:translate(-50%,-50%) scale(0.94);}
+  .map-node .pts{display:block;margin-top:3px;font-family:'IBM Plex Mono',monospace;font-size:8.5px;opacity:0.8;}
+  .map-node.type-entry{border-left:3px solid var(--chalk-dim);}
+  .map-node.type-position{border-left:3px solid var(--jade-bright);}
+  .map-node.type-submission{border-left:3px solid var(--victory);}
+  .map-node.type-counter{border-left:3px solid var(--gold);}
+  .map-node.type-threat{border-left:3px solid var(--danger);}
+  .map-node.center{
+    width:126px;min-height:74px;font-family:'Bebas Neue','Oswald',sans-serif;font-size:15px;
+    letter-spacing:0.02em;text-transform:uppercase;background:var(--chalk);color:var(--mat);
+    border-color:var(--chalk);z-index:2;box-shadow:0 4px 16px rgba(0,0,0,0.55);cursor:default;
+  }
+  .back-btn{
+    display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--line);
+    color:var(--chalk-dim);font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.06em;
+    text-transform:uppercase;padding:7px 14px;border-radius:999px;cursor:pointer;margin:10px auto 0 auto;
+  }
+  .back-row{display:flex;justify-content:center;}
+
+  /* Detail panel */
+  .detail-card{
+    background:var(--mat-elev);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;margin-top:18px;position:relative;overflow:hidden;
+  }
+  .detail-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;}
+  .detail-card.type-entry::before{background:var(--chalk-dim);}
+  .detail-card.type-position::before{background:var(--jade-bright);}
+  .detail-card.type-submission::before{background:var(--victory);}
+  .detail-card.type-counter::before{background:var(--gold);}
+  .detail-card.type-threat::before{background:var(--danger);}
+  .badges{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}
+  .badge{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;letter-spacing:0.06em;
+    padding:4px 9px;border-radius:5px;text-transform:uppercase;
+  }
+  .badge.tag-entry{background:var(--mat-elev-2);color:var(--chalk-dim);}
+  .badge.tag-position{background:var(--jade);color:var(--jade-bright);}
+  .badge.tag-submission{background:var(--victory-dim);color:var(--victory);}
+  .badge.tag-counter{background:var(--mat-elev-2);color:var(--gold);}
+  .badge.tag-threat{background:var(--danger-dim);color:var(--danger);}
+  .badge.pts-pos{background:var(--jade);color:var(--jade-bright);}
+  .badge.pts-neg{background:var(--danger-dim);color:var(--danger);}
+  .badge.pts-win{background:var(--victory);color:var(--mat);}
+  .badge.pts-loss{background:var(--danger-dim);color:var(--danger);}
+  .node-title{
+    font-family:'Bebas Neue','Oswald',sans-serif;font-weight:400;font-size:26px;text-transform:uppercase;
+    letter-spacing:0.02em;margin:0 0 10px 0;line-height:1.1;
+  }
+  .node-section{margin-top:12px;}
+  .node-section .label{
+    font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--chalk-dim);
+    letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;
+  }
+  .node-section p{margin:0;font-size:14.5px;line-height:1.55;color:var(--chalk);}
+  .node-section.dim p{color:var(--chalk-dim);}
+  .node-section.mistake p{color:var(--danger);}
+  .empty-note{text-align:center;color:var(--chalk-dim);font-size:12.5px;margin-top:10px;}
+
+  .legend{
+    display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:26px;padding-top:16px;
+    border-top:1px solid var(--line);font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--chalk-dim);
+  }
+  .legend-item{display:flex;align-items:center;gap:6px;}
+  .dot{width:8px;height:8px;border-radius:2px;}
+  .dot.entry{background:var(--chalk-dim);}
+  .dot.position{background:var(--jade-bright);}
+  .dot.submission{background:var(--victory);}
+  .dot.counter{background:var(--gold);}
+  .dot.threat{background:var(--danger);}
+
+  footer.brand-footer{
+    text-align:center;margin-top:30px;font-family:'IBM Plex Mono',monospace;font-size:9.5px;
+    color:var(--chalk-dim);letter-spacing:0.12em;text-transform:uppercase;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Chinthe</div>
+    <div class="header-row">
+      <h1>Guardian Matrix<span>.</span></h1>
+      <div class="scorecard">
+        <div class="label">Net score</div>
+        <div class="value" id="scoreValue">0</div>
+      </div>
+    </div>
+    <div class="tagline">Rooted in Myanmar. Forged through Brazilian Jiu-Jitsu. Built for the modern grappler.</div>
+    <div class="myanmar-slot">[ Myanmar wordmark — awaiting exact text ]</div>
+
+    <nav class="section-nav" id="sectionNav">
+      <button class="nav-btn" data-jump="hub">Hub</button>
+      <button class="nav-btn" data-jump="start">Standing</button>
+      <button class="nav-btn" data-jump="pass">Top Game</button>
+      <button class="nav-btn" data-jump="guard_bottom">Bottom Game</button>
+      <button class="nav-btn" data-jump="def_start">Defence</button>
+      <button class="nav-btn" id="searchToggle">⌕ Search</button>
+    </nav>
+
+    <div class="search-panel" id="searchPanel">
+      <input type="text" id="searchInput" placeholder="Search moves, positions, chokes…" autocomplete="off">
+      <div class="search-results" id="searchResults"></div>
+    </div>
+
+    <div class="chain" id="chainTrail"></div>
+  </header>
+
+  <main>
+    <div class="map-hint">Tap a node to expand it</div>
+    <div class="map-wrap" id="mapWrap">
+      <svg class="map-svg" id="mapSvg"></svg>
+      <div id="mapNodes"></div>
+    </div>
+    <div class="back-row" id="backRow" style="display:none;">
+      <button class="back-btn" id="backBtn">‹ Back</button>
+    </div>
+
+    <div id="detailCard"></div>
+
+    <div class="legend">
+      <div class="legend-item"><span class="dot entry"></span> Entry</div>
+      <div class="legend-item"><span class="dot position"></span> Position (points)</div>
+      <div class="legend-item"><span class="dot submission"></span> Submission (finish)</div>
+      <div class="legend-item"><span class="dot counter"></span> If defended</div>
+      <div class="legend-item"><span class="dot threat"></span> Threat (against you)</div>
+    </div>
+
+    <footer class="brand-footer">Chinthe — Guardian Matrix — Alpha</footer>
+  </main>
+</div>
+
+<script>
+// type: entry | position | submission | counter | threat
+// points: number, "WIN", "LOSS", or null
+const NODES = {
+  hub: {
+    title: "Guardian Matrix", type: "entry", points: null,
+    mechanics: "Your full competition decision map. Tap any branch to expand it — tap Back or a breadcrumb to return.",
+    children: ["start","pass","guard_bottom","def_start"]
+  },
+  start: {
+    title: "Neutral / Standing", type: "position", points: 0,
+    objective: "Establish the tempo of the exchange — decide whether you're initiating or reacting, and act on it immediately rather than circling.",
+    mechanics: "Match start or a reset after a stall-out. First half of the match: no points, submissions only. Second half: points go live and passivity is penalized.",
+    commonMistake: "Circling and hand-fighting without committing to an entry — wastes the neutral position, where you have the most initiative available.",
+    drill: "Entry commitment drill: 30-second rounds, must commit to a shot or throw attempt at least once every 5 seconds — no stalling.",
+    children: ["td_wrestling","td_judo","guard_pull","def_takedown_threat"]
+  },
+  td_wrestling: {
+    title: "Wrestling Shot", type: "entry", points: null,
+    objective: "Commit fully to the level change before the opponent can sprawl — hesitation is what gets shots stuffed.",
+    mechanics: "Level change, penetration step, drive through the hips. Finish past the legs — don't settle for dumping them to guard.",
+    commonMistake: "Shooting from too far away or not fully changing levels — a half-committed shot is the easiest one to sprawl.",
+    drill: "Penetration step drill: 20 reps focusing on hip-to-heel drive and head position, partner stationary, then live at 50%.",
+    children: ["td_clean","td_standard","td_stuffed"]
+  },
+  td_judo: {
+    title: "Judo Throw Entry", type: "entry", points: null,
+    objective: "Win the grip fight before attempting the throw — most failed throws are grip failures, not technique failures.",
+    mechanics: "Grip fight to kuzushi (off-balance), commit to the throw — o-soto-gari, seoi-nage, or your preferred entry.",
+    commonMistake: "Attacking the throw before establishing a dominant grip — telegraphs the attempt and gives the opponent time to counter or defend.",
+    drill: "Grip fighting isolation: 2-minute rounds, no throws allowed, win the grip battle only.",
+    children: ["td_clean","td_standard","turtle_from_throw"]
+  },
+  guard_pull: {
+    title: "Guard Pull", type: "position", points: -1,
+    mechanics: "Penalized in the scoring half unless it follows a live, committed attack. Use sparingly and only with intent.",
+    children: ["guard_bottom"]
+  },
+  td_clean: {
+    title: "Clean Takedown", type: "position", points: 4,
+    objective: "Convert the shot into a scoring position with zero recovery window for the opponent.",
+    mechanics: "Ends outside the guard with 75%+ of the opponent's back pinned to the mat, no submission threat, held 3 seconds.",
+    commonMistake: "Finishing the takedown at the knees instead of driving through — leaves the pass still to be won separately.",
+    drill: "10 reps: shot to crossbody pin, partner starts resisting the moment your hand touches the leg.",
+    children: ["pass"]
+  },
+  td_standard: {
+    title: "Standard Takedown", type: "position", points: 2,
+    mechanics: "Ends in guard or half guard, opponent's hips down and held 3 seconds.",
+    children: ["pass","guard_bottom"]
+  },
+  td_stuffed: {
+    title: "Shot Stuffed → Front Headlock", type: "entry", points: null,
+    mechanics: "Sprawl or underhook defends the shot; you end up with head-and-arm control in front-headlock range.",
+    children: ["guillotine","backtake_headlock"]
+  },
+  turtle_from_throw: {
+    title: "Opponent Turtles", type: "entry", points: null,
+    mechanics: "Throw is defended by turning away or down — opponent ends in turtle.",
+    children: ["backtake_turtle"]
+  },
+  guard_bottom: {
+    title: "You're in Guard (bottom)", type: "position", points: 0,
+    mechanics: "Reset position. Work sweeps and attacks from the bottom, or defend if they're mid-pass.",
+    children: ["sweep","def_guard_threat"]
+  },
+  sweep: {
+    title: "Sweep", type: "position", points: 2,
+    mechanics: "Facing each other, change bottom to top, establish 3 seconds. Ending past the guard with 75%+ back pinned scores 4 instead of 2.",
+    children: ["pass"]
+  },
+  pass: {
+    title: "Guard Pass", type: "position", points: 3,
+    objective: "Clear the legs and stabilize a dominant top position before the opponent can rebuild a frame.",
+    mechanics: "Pressure pass to crossbody or an underhook. A wrestler's forward pressure plays better here than a finesse pass.",
+    commonMistake: "Passing to a static hold instead of continuing to hunt an underhook or back exposure — stalls the sequence and invites a stalemate.",
+    drill: "Pass-to-back flow: 20 reps passing directly into an underhook-to-seatbelt finish, no stopping at 'passed.'",
+    children: ["mount","backtake_pass","knee_belly","leg_entanglement"]
+  },
+  knee_belly: {
+    title: "Knee on Belly", type: "position", points: 2,
+    objective: "Use knee-on-belly as a live decision point, not a resting spot — bank the 2 points, then immediately re-threaten the back or mount.",
+    mechanics: "Knee planted mid-stomach, held 3 seconds. Use as a bridge — re-attack the pass or the back rather than sitting in it.",
+    commonMistake: "Sitting in knee-on-belly too long without re-attacking — gives the opponent time to frame, recover guard, or stand up.",
+    drill: "Pass-to-knee-belly-to-back flow: 10 reps, 3-second hold, then continue directly into a back-take attempt on the same rep.",
+    children: ["mount","backtake_pass"]
+  },
+  mount: {
+    title: "Mount", type: "position", points: 2,
+    objective: "Treat mount as a launch point for the back, not a static hold — advance whenever it's live rather than defaulting to a lower-value submission.",
+    mechanics: "Both knees down, hips controlled. Lower point value than back control — don't fight for this over an available back take.",
+    commonMistake: "Staying flat and square, which makes it easy for the opponent to bridge and roll — stay heavy and offset your hips toward the side you're attacking.",
+    drill: "Mount retention drill: partner bridges and rolls at 50%, 10 reps re-basing without losing the position, then continue into an attack.",
+    children: ["armbar_mount","triangle_mount","backtake_mount_scramble"]
+  },
+  backtake_pass: {
+    title: "Back Take (off the pass)", type: "position", points: 4,
+    objective: "Convert the pass into the highest-value position on the scoreboard before the opponent squares back up.",
+    mechanics: "Opponent turtles or gives an underhook mid-pass — secure the seatbelt and insert hooks or a body triangle.",
+    commonMistake: "Settling for one hook instead of finishing the seatbelt — a single hook is escapable and doesn't yet score.",
+    drill: "Seatbelt-and-hooks isolation: partner starts turtled, 10 reps to a fully locked body triangle or two hooks.",
+    children: ["rnc"]
+  },
+  backtake_turtle: {
+    title: "Back Take (off turtle)", type: "position", points: 4,
+    objective: "Finish the seatbelt before the opponent can stand up out of turtle or roll through to guard.",
+    mechanics: "Seatbelt grip — far-side underhook, near-side over the shoulder — then roll them or leg-weave around the far hip.",
+    commonMistake: "Grabbing for hooks before the seatbelt is locked — the seatbelt is what makes the hooks stick; hooks first without it get stripped.",
+    drill: "Turtle breakdown drill: partner turtles on command, 10 reps to a locked seatbelt within 5 seconds.",
+    children: ["rnc"]
+  },
+  backtake_headlock: {
+    title: "Back Take (off front headlock)", type: "position", points: 4,
+    objective: "Use the front headlock you already hold as a launch point for the back rather than resetting to a choke-only decision.",
+    mechanics: "Snap the near arm across, spin behind, insert hooks. The most repeatable entry for a wrestling base — you live in this position already.",
+    commonMistake: "Trying to force the guillotine from bad position instead of banking the back take — loses the higher-value, higher-percentage option.",
+    drill: "Sprawl-to-back flow: partner shoots, you sprawl to front headlock, 10 reps finishing at hooks-in, not at the choke.",
+    children: ["rnc"]
+  },
+  backtake_mount_scramble: {
+    title: "Back Take (mount scramble)", type: "position", points: 4,
+    objective: "Read the direction of their escape early enough to ride it rather than chase it.",
+    mechanics: "Opponent turns away to escape mount — ride the turn straight to the back instead of chasing the mount.",
+    commonMistake: "Fighting to stay square in mount as they turn, instead of flowing with the turn — costs the back take and often the mount too.",
+    drill: "Mount-to-back read drill: partner escapes in a random direction, 10 reps identifying and riding the turn within the first half-second.",
+    children: ["rnc"]
+  },
+  rnc: {
+    title: "Rear Naked Choke", type: "submission", points: "WIN",
+    objective: "Finish before the opponent can strip the choking arm or turn to face you.",
+    mechanics: "Seatbelt first. Thread the choking arm under the chin so the bicep seals one carotid, grip the far shoulder or bicep, cup the back of the head with the other hand — pull the elbows together and arch, don't just squeeze.",
+    commonMistake: "Squeezing the bicep instead of pulling the elbows together and arching — bicep-only pressure rarely finishes at range.",
+    drill: "Seatbelt-to-choke isolation, 3x5 reps, partner defends at 50% intensity — focus on grip sequence speed, not strength.",
+    defense: "Chin tuck, hand-fighting the choking arm before it seats, spinning to face you, or a hip escape to recover half guard.",
+    children: ["rnc_defended"]
+  },
+  rnc_defended: {
+    title: "If Defended", type: "counter", points: null,
+    mechanics: "Chain into the next option — never reset to neutral from here.",
+    children: ["bow_arrow","armbar_back","mount_from_spin"]
+  },
+  bow_arrow: {
+    title: "Bow-and-Arrow Choke", type: "submission", points: "WIN",
+    objective: "Use the opponent's own choke defense against them — the grip that stops the RNC is usually the grip that opens this choke.",
+    mechanics: "Off the same seatbelt — their own hand-fighting against the RNC often opens the far-side grip needed here.",
+    commonMistake: "Abandoning back control to reset for this choke instead of flowing directly from the RNC attempt — the transition should cost zero time.",
+    drill: "RNC-to-bow-and-arrow chain: 10 reps starting from a defended RNC grip, no reset between attempts.",
+    children: []
+  },
+  armbar_back: {
+    title: "Armbar (from the back)", type: "submission", points: "WIN",
+    objective: "Capture the exposed arm the moment the chin-tuck defense presents it, without losing back points already banked.",
+    mechanics: "Their chin-tuck defense traps one arm across your body — swim your leg over, control the wrist, extend.",
+    commonMistake: "Chasing the arm with the hands before the leg is over — telegraphs the attack and lets them stack out.",
+    drill: "Leg-over isolation: partner defends the choke with a strong chin tuck, 10 reps to a locked armbar from the back.",
+    defense: "Hitchhiker grip (clasped hands), stacking to break your hip angle.",
+    children: ["armbar_defended"]
+  },
+  mount_from_spin: {
+    title: "Mount (off their spin-in)", type: "position", points: 2,
+    objective: "Bank the position change cleanly — points and a live submission platform — rather than fighting a losing battle to stay on the back.",
+    mechanics: "They spin to face you to kill the choke — ride the spin into mount rather than fighting to stay on the back.",
+    commonMistake: "Continuing to hunt the choke past the point it's realistically available — costs both the choke and a clean transition to mount.",
+    drill: "Back-to-mount transition drill: partner spins to face you at random intervals, 10 reps landing in stable mount.",
+    children: ["armbar_mount","triangle_mount"]
+  },
+  armbar_mount: {
+    title: "Armbar (from mount)", type: "submission", points: "WIN",
+    objective: "Isolate the arm and commit to the leg-swing before the opponent can post or frame against the cross-face.",
+    mechanics: "Isolate the arm with an S-grip or cross-face, swing your leg over their face, hip up and extend.",
+    commonMistake: "Swinging the leg over before the arm is truly isolated — lets them stack or pull the arm back, losing the position for nothing.",
+    drill: "Mount isolation drill: partner resists the cross-face, 10 reps to a controlled S-grip before attempting the leg swing.",
+    defense: "Hitchhiker grip, stacking you to break the angle.",
+    children: ["armbar_defended"]
+  },
+  armbar_defended: {
+    title: "If Defended", type: "counter", points: null,
+    mechanics: "Their defensive grip usually gifts you the next attack — don't reset.",
+    children: ["triangle_from_armbar","backtake_from_stack"]
+  },
+  triangle_from_armbar: {
+    title: "Triangle (chained off armbar)", type: "submission", points: "WIN",
+    objective: "Take the second leg entry the instant the hitchhiker grip closes, using the same motion as the failed armbar.",
+    mechanics: "Their clasp/hitchhiker defense sets up the second leg entry as the same motion — no reset needed.",
+    commonMistake: "Resetting to a fresh triangle attempt instead of flowing directly off the failed armbar — costs the tempo that makes this transition work.",
+    drill: "Armbar-to-triangle chain: 10 reps starting from a defended armbar, no reset allowed between the two attempts.",
+    children: ["triangle_defended"]
+  },
+  backtake_from_stack: {
+    title: "Back Take (off their stack)", type: "position", points: 4,
+    objective: "Follow their momentum into the back rather than fighting the stack — the stack itself usually does the positioning work for you.",
+    mechanics: "Follow the stack instead of resisting it — they frequently expose the back in the act of standing up out of it.",
+    commonMistake: "Bracing against the stack instead of rolling with it — wastes energy and often ends in a scramble instead of a clean back take.",
+    drill: "Stack-and-follow drill: partner stacks you out of an armbar, 10 reps flowing directly to hooks instead of resetting.",
+    children: ["rnc"]
+  },
+  triangle_mount: {
+    title: "Triangle (from mount)", type: "submission", points: "WIN",
+    objective: "Chain directly off a defended mount armbar rather than resetting to hunt a fresh triangle.",
+    mechanics: "Same chain logic as the guard triangle, entered off a defended mount armbar.",
+    commonMistake: "Trying to muscle the leg over a fully postured opponent — wait for the same defensive reaction that killed the armbar, it usually opens the entry.",
+    drill: "Mount armbar-to-triangle chain: 10 reps starting from a defended armbar attempt, no reset between the two.",
+    defense: "Posture and stack, or stuffing the leg before it locks.",
+    children: ["triangle_defended"]
+  },
+  triangle_defended: {
+    title: "If Defended", type: "counter", points: null,
+    mechanics: "A successful stack/posture defense usually costs them the back.",
+    children: ["backtake_from_stack","armbar_from_triangle"]
+  },
+  armbar_from_triangle: {
+    title: "Armbar (chained off triangle)", type: "submission", points: "WIN",
+    objective: "Extend the already-isolated arm the instant they free the neck, without needing to re-establish grips.",
+    mechanics: "If they free the neck before the arm, the arm is already isolated — extend into the armbar directly.",
+    commonMistake: "Releasing arm control while fighting to keep the triangle locked — the arm is often the easier finish once the neck is lost.",
+    drill: "Triangle-to-armbar chain: 10 reps starting from a postured-out triangle, partner frees the neck but not the arm, finish the armbar.",
+    children: []
+  },
+  guillotine: {
+    title: "Guillotine", type: "submission", points: "WIN",
+    objective: "Convert a stuffed shot into either a fast finish or a guaranteed positional gain — never a wasted exchange.",
+    mechanics: "Arm-in for control and a much higher conversion rate into your next attack if it doesn't finish. High-elbow (no arm in) finishes faster but is more escapable and more counterable. Default to arm-in until the grip is clean.",
+    commonMistake: "Committing fully to a high-elbow finish on a bad grip instead of controlling arm-in until the choke is clean.",
+    drill: "Front headlock decision drill: partner resists, call out arm-in vs. high-elbow before committing, 10 reps each.",
+    defense: "Posting or hand-fighting to create space; a lift-and-drive to break the grip.",
+    children: ["guillotine_defended"]
+  },
+  guillotine_defended: {
+    title: "If Defended", type: "counter", points: null,
+    mechanics: "A stuffed guillotine should never be a dead end for a wrestler.",
+    children: ["armbar_from_guillotine","triangle_from_guillotine","backtake_from_guillotine"]
+  },
+  armbar_from_guillotine: {
+    title: "Armbar (off failed guillotine)", type: "submission", points: "WIN",
+    objective: "Recognize the arm is already isolated the moment the guillotine posture-out happens, and extend immediately.",
+    mechanics: "The trapped arm is frequently already across their neck/shoulder line — transition directly rather than resetting.",
+    commonMistake: "Letting go of the arm entirely once the choke fails — the control you already have is most of the armbar; don't give it back.",
+    drill: "Failed-guillotine-to-armbar chain: 10 reps, partner postures out of the choke, finish the armbar off the same grip without a reset.",
+    children: []
+  },
+  triangle_from_guillotine: {
+    title: "Triangle (off failed guillotine)", type: "submission", points: "WIN",
+    objective: "Use the leg entry that's already available off the failed choke instead of disengaging to start over.",
+    mechanics: "Same logic as the armbar transition — the leg entry is often already available from the choke position.",
+    commonMistake: "Standing back up to reset guard after a failed guillotine instead of checking whether the leg entry for a triangle is already live.",
+    drill: "Failed-guillotine-to-triangle chain: 10 reps, partner postures out, check and finish the triangle before resetting.",
+    children: []
+  },
+  backtake_from_guillotine: {
+    title: "Back Take (off failed guillotine)", type: "position", points: 4,
+    objective: "Ride the opponent's escape direction off a failed choke straight into the back rather than letting the exchange go neutral.",
+    mechanics: "If they posture or turn away to escape, ride that turn straight to the back.",
+    commonMistake: "Standing up with them or disengaging when they posture out, instead of stepping around to the back on the same motion.",
+    drill: "Failed-guillotine-to-back drill: 10 reps, partner postures or turns to escape, finish at hooks-in.",
+    children: ["rnc"]
+  },
+  leg_entanglement: {
+    title: "Leg Entanglement", type: "entry", points: null,
+    objective: "Recognize the entanglement early enough to choose safe passage versus danger before the grip battle is decided.",
+    mechanics: "Ashi-garami family — a byproduct of scrambles and passes. The dedicated attack system (entries, grip taxonomy) is a separate future build; survival only is mapped here.",
+    children: ["def_leg_safe","def_leg_threat"]
+  },
+
+  def_start: {
+    title: "Opponent Has Initiative", type: "entry", points: null,
+    mechanics: "Five ways a roll goes bad. Work the survival order for whichever threat you're facing — concede as little as possible, then convert back to offense the moment it's neutralized.",
+    children: ["def_takedown_threat","def_guard_threat","def_back_threat","def_leg_threat","def_mount_conceded"]
+  },
+  def_takedown_threat: {
+    title: "Opponent Shoots On You", type: "entry", points: null,
+    mechanics: "Sprawl the hips back, drop weight through their shoulders, cross-face and circle to a front headlock. Don't let your hips get sucked forward into the shot.",
+    children: ["def_sprawl_success","def_takedown_conceded"]
+  },
+  def_sprawl_success: {
+    title: "Sprawl Successful", type: "position", points: 0,
+    mechanics: "You've stopped the shot and now control head-and-arm position. This is the same front headlock your own guillotine and back-take entries come from.",
+    children: ["td_stuffed"]
+  },
+  def_takedown_conceded: {
+    title: "Takedown Conceded", type: "threat", points: -2,
+    mechanics: "They've landed the shot — −2 for a standard finish, −4 if it's clean (75%+ of your back pinned outside guard). Priority now: don't let it convert into an immediate pass.",
+    children: ["guard_bottom"]
+  },
+  def_guard_threat: {
+    title: "Opponent Passing Your Guard", type: "entry", points: null,
+    mechanics: "Frame early — forearm across the hip or bicep line before they clear your legs. Priority order: recover guard, or build back to your feet, before you accept the pass.",
+    children: ["def_guard_recovered","def_stood_up","def_pass_conceded"]
+  },
+  def_guard_recovered: {
+    title: "Guard Recovered", type: "position", points: 0,
+    mechanics: "Hip escape and frame reset your guard. No points conceded.",
+    children: ["guard_bottom"]
+  },
+  def_stood_up: {
+    title: "Base Built — Back to Feet", type: "position", points: 0,
+    mechanics: "Post, frame, and climb back to your feet rather than continuing to fight for guard on the ground. Resets the exchange entirely.",
+    children: ["start"]
+  },
+  def_pass_conceded: {
+    title: "Pass Conceded", type: "threat", points: -3,
+    mechanics: "They've cleared your legs and stabilized. Immediate priority: don't let the pass convert into back exposure or a pin that feeds a submission — frame to keep half guard or an underhook.",
+    children: ["def_half_recovered","def_mount_conceded","def_backtake_conceded"]
+  },
+  def_half_recovered: {
+    title: "Half Guard Recovered", type: "position", points: 0,
+    mechanics: "You've stopped the bleeding at half guard. Deny the whizzer, fight for the underhook, and look to come back to a dominant frame or a sweep.",
+    children: ["sweep"]
+  },
+  def_mount_conceded: {
+    title: "Mount Conceded", type: "threat", points: -2,
+    mechanics: "They've established mount. Priority: elbow-knee escape or a controlled bridge-and-roll before they isolate an arm. No panic-bucking.",
+    children: ["def_mount_escaped","def_armbar_threat_mount","def_backtake_conceded"]
+  },
+  def_mount_escaped: {
+    title: "Mount Escaped", type: "position", points: 0,
+    mechanics: "Bridge-and-roll or elbow-knee shrimp back to guard.",
+    children: ["guard_bottom"]
+  },
+  def_armbar_threat_mount: {
+    title: "They Attack Armbar From Mount", type: "threat", points: null,
+    mechanics: "Clasp your own hands immediately (hitchhiker grip), tuck the elbow, and either stack them or roll into their guard — the same hitchhiker-and-stack sequence that beats your own armbar attempts, now applied to yourself.",
+    children: ["def_armbar_survived","def_submitted_armbar"]
+  },
+  def_armbar_survived: {
+    title: "Armbar Survived", type: "position", points: 0,
+    mechanics: "You've stacked or rolled through — likely into their guard or a scramble. Reset to neutral bottom.",
+    children: ["guard_bottom"]
+  },
+  def_submitted_armbar: {
+    title: "Armbar Finished", type: "submission", points: "LOSS",
+    mechanics: "Tap early, tap often. No point total matters once a joint lock is fully extended.",
+    children: []
+  },
+  def_back_threat: {
+    title: "Opponent Has Seatbelt / Hooks In", type: "entry", points: null,
+    mechanics: "The position that decides matches. Priority order: deny the second hook or the choking-arm grip, hand-fight that arm down and away from your chin, then turn into them to face off and kill the position entirely. One hand manages the choke arm, the other manages the hip — never both hands on the same problem.",
+    children: ["def_back_neutralized","def_backtake_conceded"]
+  },
+  def_backtake_conceded: {
+    title: "Back Taken — Points Conceded", type: "threat", points: -4,
+    mechanics: "They've secured back control with hooks or a body triangle — the most dangerous position in the sport to be on the wrong side of. The survival sequence starts now.",
+    children: ["def_back_neutralized","def_choke_threat"]
+  },
+  def_back_neutralized: {
+    title: "Position Neutralized", type: "position", points: 0,
+    mechanics: "You've turned to face them, stripped a hook, or otherwise killed the position. No further points conceded from here.",
+    children: ["guard_bottom"]
+  },
+  def_choke_threat: {
+    title: "They Attack the Choke", type: "threat", points: null,
+    mechanics: "Chin tucked hard, both hands on the choking arm and forearm — peel from the wrist, not the bicep. If you can't peel it, turn your chin into the crook of their elbow rather than away from it.",
+    children: ["def_choke_survived","def_submitted_choke"]
+  },
+  def_choke_survived: {
+    title: "Choke Survived", type: "position", points: 0,
+    mechanics: "You've bought the space to turn in or strip a hook. Reset toward neutral.",
+    children: ["guard_bottom"]
+  },
+  def_submitted_choke: {
+    title: "Choke Finished", type: "submission", points: "LOSS",
+    mechanics: "Tap before you're unconscious — there's no benefit to riding it out.",
+    children: []
+  },
+  def_leg_threat: {
+    title: "Opponent Attacking the Leg", type: "threat", points: null,
+    mechanics: "Priority order: chase the hip and deny the perpendicular angle, hand-fight their grip off your foot or ankle before it's finished, and if fully caught, tap well before the last quarter-turn — heel hooks damage fast and don't telegraph pain the way a straight ankle lock does.",
+    children: ["def_leg_survived","def_submitted_leg"]
+  },
+  def_leg_survived: {
+    title: "Escaped / Neutralized", type: "position", points: 0,
+    mechanics: "You've cleared the entanglement or reversed the grip battle. Reset to neutral.",
+    children: ["guard_bottom"]
+  },
+  def_submitted_leg: {
+    title: "Leg Lock Finished", type: "submission", points: "LOSS",
+    mechanics: "The full leg-lock system — attack and defense both — is a separate future build. Tap early here; this is the position with the least warning before real damage.",
+    children: []
+  },
+  def_leg_safe: {
+    title: "Passed Through Safely", type: "position", points: 0,
+    mechanics: "You cleared the entanglement without conceding grip or position — carried on into the scramble.",
+    children: ["mount","backtake_pass"]
+  }
+};
+
+// ---- State ----
+let path = ["hub"];
+
+function typeLabel(t){
+  return {entry:"Entry", position:"Position", submission:"Submission", counter:"If defended", threat:"Threat"}[t] || t;
+}
+function pointsLabel(points){
+  if (points === null || points === undefined) return "";
+  if (points === "WIN") return "Finish";
+  if (points === "LOSS") return "Tapped";
+  if (points < 0) return `${points} pt`;
+  return `+${points} pt${points===1?"":"s"}`;
+}
+function pointsBadge(points){
+  if (points === null || points === undefined) return "";
+  if (points === "WIN") return `<span class="badge pts-win">Finish</span>`;
+  if (points === "LOSS") return `<span class="badge pts-loss">Tapped</span>`;
+  if (points < 0) return `<span class="badge pts-neg">${points} pt</span>`;
+  return `<span class="badge pts-pos">+${points} pt${points===1?"":"s"}</span>`;
+}
+function computeScore(){
+  let total = 0, win = false, loss = false;
+  path.forEach(id=>{
+    const n = NODES[id];
+    if (typeof n.points === "number") total += n.points;
+    if (n.points === "WIN") win = true;
+    if (n.points === "LOSS") loss = true;
+  });
+  return {total, win, loss};
+}
+
+function goNode(id){
+  path.push(id);
+  render();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function jumpTo(id){
+  path = [id];
+  document.getElementById("searchPanel").classList.remove("open");
+  render();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function goBack(){
+  if (path.length > 1) path.pop();
+  render();
+}
+
+function renderMap(){
+  const centerId = path[path.length-1];
+  const node = NODES[centerId];
+  const wrap = document.getElementById("mapWrap");
+  const svg = document.getElementById("mapSvg");
+  const nodesEl = document.getElementById("mapNodes");
+  svg.innerHTML = "";
+  nodesEl.innerHTML = "";
+
+  const w = wrap.clientWidth || 320;
+  const h = wrap.clientHeight || 420;
+  const cx = w/2, cy = h/2;
+
+  // center node
+  const centerDiv = document.createElement("div");
+  centerDiv.className = "map-node center";
+  centerDiv.style.left = cx+"px";
+  centerDiv.style.top = cy+"px";
+  centerDiv.textContent = node.title;
+  nodesEl.appendChild(centerDiv);
+
+  const children = node.children || [];
+  const n = children.length;
+  if (n === 0){
+    document.getElementById("backRow").style.display = path.length>1 ? "flex" : "none";
+    return;
+  }
+  const radius = Math.max(85, Math.min(w/2 - 55, 175));
+  children.forEach((cid, i)=>{
+    const angle = -Math.PI/2 + i * (2*Math.PI/n);
+    const x = cx + radius*Math.cos(angle);
+    const y = cy + radius*Math.sin(angle);
+
+    const line = document.createElementNS("http://www.w3.org/2000/svg","line");
+    line.setAttribute("x1", cx); line.setAttribute("y1", cy);
+    line.setAttribute("x2", x); line.setAttribute("y2", y);
+    svg.appendChild(line);
+
+    const cn = NODES[cid];
+    const div = document.createElement("div");
+    div.className = "map-node type-" + cn.type;
+    div.style.left = x+"px";
+    div.style.top = y+"px";
+    const ptsLbl = pointsLabel(cn.points);
+    div.innerHTML = cn.title + (ptsLbl ? `<span class="pts">${ptsLbl}</span>` : "");
+    div.onclick = ()=>goNode(cid);
+    nodesEl.appendChild(div);
+  });
+
+  document.getElementById("backRow").style.display = path.length>1 ? "flex" : "none";
+}
+
+function renderDetail(){
+  const centerId = path[path.length-1];
+  const node = NODES[centerId];
+  const card = document.getElementById("detailCard");
+  const section = (label, text, cls="") => text ? `
+      <div class="node-section ${cls}">
+        <div class="label">${label}</div>
+        <p>${text}</p>
+      </div>` : "";
+  card.innerHTML = `
+    <div class="detail-card type-${node.type}">
+      <div class="badges">
+        <span class="badge tag-${node.type}">${typeLabel(node.type)}</span>
+        ${pointsBadge(node.points)}
+      </div>
+      <h2 class="node-title">${node.title}</h2>
+      ${section("Objective", node.objective)}
+      ${section("Mechanics", node.mechanics)}
+      ${section("Opponent Reactions", node.defense, "dim")}
+      ${section("Common Mistake", node.commonMistake, "mistake")}
+      ${section("Drill", node.drill)}
+      ${(!node.children || node.children.length===0) ? `<div class="empty-note">End of chain — no further branches mapped yet.</div>` : ""}
+    </div>
+  `;
+}
+
+function render(){
+  document.querySelectorAll(".nav-btn[data-jump]").forEach(btn=>{
+    btn.classList.toggle("active", path[path.length-1] === btn.dataset.jump && path.length===1);
+  });
+
+  const {total, win, loss} = computeScore();
+  const scoreEl = document.getElementById("scoreValue");
+  scoreEl.textContent = win ? "TAP" : loss ? "TAPPED" : (total>=0 ? "+"+total : total);
+  scoreEl.className = "value" + (win ? " win" : loss ? " loss" : "");
+
+  const trail = document.getElementById("chainTrail");
+  trail.innerHTML = "";
+  path.forEach((pid, i)=>{
+    const n = NODES[pid];
+    const item = document.createElement("div");
+    item.className = "chain-item";
+    const btn = document.createElement("div");
+    btn.className = "chain-node" + (i===path.length-1 ? " current" : "");
+    btn.textContent = n.title;
+    btn.onclick = ()=>{ path = path.slice(0, i+1); render(); window.scrollTo({top:0, behavior:"smooth"}); };
+    item.appendChild(btn);
+    trail.appendChild(item);
+    if (i < path.length-1){
+      const link = document.createElement("div");
+      link.className = "chain-link";
+      trail.appendChild(link);
+    }
+  });
+
+  renderMap();
+  renderDetail();
+}
+
+document.querySelectorAll(".nav-btn[data-jump]").forEach(btn=>{
+  btn.onclick = ()=>jumpTo(btn.dataset.jump);
+});
+document.getElementById("backBtn").onclick = goBack;
+
+const searchToggle = document.getElementById("searchToggle");
+const searchPanel = document.getElementById("searchPanel");
+const searchInput = document.getElementById("searchInput");
+const searchResults = document.getElementById("searchResults");
+searchToggle.onclick = ()=>{
+  searchPanel.classList.toggle("open");
+  if (searchPanel.classList.contains("open")) searchInput.focus();
+};
+searchInput.addEventListener("input", ()=>{
+  const q = searchInput.value.trim().toLowerCase();
+  searchResults.innerHTML = "";
+  if (!q) return;
+  const matches = Object.entries(NODES).filter(([id, n]) => id!=="hub" && n.title.toLowerCase().includes(q)).slice(0, 8);
+  if (matches.length === 0){
+    searchResults.innerHTML = `<div class="search-empty">No matches.</div>`;
+    return;
+  }
+  matches.forEach(([id, n])=>{
+    const row = document.createElement("div");
+    row.className = "search-result";
+    row.innerHTML = `<span>${n.title}</span>${pointsBadge(n.points)}`;
+    row.onclick = ()=>{ searchInput.value=""; searchResults.innerHTML=""; jumpTo(id); };
+    searchResults.appendChild(row);
+  });
+});
+
+window.addEventListener("resize", renderMap);
+render();
+</script>
+</body>
+</html>
